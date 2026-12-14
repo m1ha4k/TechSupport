@@ -1,12 +1,145 @@
 ﻿<Window x:Class="TechSupport.Client.Windows.EmployeeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:TechSupport.Client.Windows"
-        mc:Ignorable="d"
-        Title="EmployeeWindow" Height="450" Width="800">
-    <Grid>
-        
+        Title="TechSupport — Сотрудник"
+        Height="600"
+        Width="1000"
+        MinHeight="500"
+        MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Background="White">
+
+    <Grid Margin="15">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя часть окна -->
+        <DockPanel Grid.Row="0">
+
+            <Button Content="Выйти"
+                    DockPanel.Dock="Right"
+                    Width="100"
+                    Height="30"
+                    Click="Logout_Click"/>
+
+            <StackPanel VerticalAlignment="Center">
+
+                <TextBlock Text="TechSupport"
+                           FontSize="22"
+                           FontWeight="Bold"/>
+
+                <TextBlock x:Name="UserNameText"
+                           Text="Пользователь: Сотрудник"/>
+
+            </StackPanel>
+
+        </DockPanel>
+
+        <!-- Основные вкладки -->
+        <TabControl x:Name="MainTabs"
+                    Grid.Row="1"
+                    Margin="0,10,0,0">
+
+            <TabItem Header="Мои заявки"
+         x:Name="RequestsTab">
+
+                <Grid Margin="15">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Мои заявки"
+                   FontSize="20"
+                   FontWeight="Bold"/>
+
+                    <Button Grid.Row="1"
+                Content="Обновить"
+                Width="110"
+                Height="30"
+                HorizontalAlignment="Left"
+                Margin="0,10,0,10"
+                Click="RefreshRequests_Click"/>
+
+                    <DataGrid x:Name="RequestsGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single">
+
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Header="№"
+                                    Binding="{Binding Id}"
+                                    Width="50"/>
+
+                            <DataGridTextColumn Header="Оборудование"
+                                    Binding="{Binding EquipmentId}"
+                                    Width="120"/>
+
+                            <DataGridTextColumn Header="Название заявки"
+                                    Binding="{Binding Title}"
+                                    Width="*"/>
+
+                            <DataGridTextColumn Header="Статус"
+                                    Binding="{Binding Status}"
+                                    Width="130"/>
+
+                            <DataGridTextColumn Header="Дата создания"
+                                    Binding="{Binding CreatedAt}"
+                                    Width="150"/>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                    <Button Grid.Row="3"
+                Content="Открыть заявку"
+                Width="150"
+                Height="30"
+                HorizontalAlignment="Left"
+                Margin="0,10,0,0"
+                Click="OpenRequest_Click"/>
+
+                </Grid>
+
+            </TabItem>
+
+            <TabItem Header="Создать заявку"
+                     x:Name="CreateRequestTab">
+
+                <Grid Margin="15">
+
+                </Grid>
+
+            </TabItem>
+
+            <TabItem Header="ИИ-помощник"
+                     x:Name="AiTab">
+
+                <Grid Margin="15">
+
+                </Grid>
+
+            </TabItem>
+
+            <TabItem Header="Консультации"
+                     x:Name="ConsultationsTab">
+
+                <Grid Margin="15">
+
+                </Grid>
+
+            </TabItem>
+
+        </TabControl>
+
     </Grid>
 </Window>

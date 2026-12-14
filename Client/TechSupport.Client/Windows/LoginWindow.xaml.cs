@@ -9,7 +9,6 @@ namespace TechSupport.Client.Windows
             InitializeComponent();
         }
 
-        // Проверка заполнения полей
         private void Login_Click(
             object sender, RoutedEventArgs e)
         {
@@ -18,14 +17,24 @@ namespace TechSupport.Client.Windows
             {
                 MessageBox.Show("Введите логин и пароль");
             }
+            else if (LoginBox.Text == "admin")
+            {
+                AdminWindow window = new AdminWindow();
+
+                window.Show();
+
+                Close();
+            }
             else
             {
-                MessageBox.Show(
-                    "Авторизация будет подключена через REST API");
+                EmployeeWindow window = new EmployeeWindow();
+
+                window.Show();
+
+                Close();
             }
         }
 
-        // Открытие окна регистрации
         private void Register_Click(
             object sender, RoutedEventArgs e)
         {
