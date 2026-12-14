@@ -113,27 +113,198 @@
             </TabItem>
 
             <TabItem Header="Создать заявку"
-                     x:Name="CreateRequestTab">
+         x:Name="CreateRequestTab">
 
-                <Grid Margin="15">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-                </Grid>
+                    <StackPanel Margin="20" MaxWidth="650">
+
+                        <TextBlock Text="Создание заявки"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Margin="0,0,0,20"/>
+
+                        <TextBlock Text="Оборудование"/>
+
+                        <ComboBox x:Name="EquipmentBox"
+                      Height="32"
+                      Margin="0,5,0,15">
+
+                            <ComboBoxItem Content="Компьютер №1"/>
+                            <ComboBoxItem Content="Компьютер №2"/>
+                            <ComboBoxItem Content="Компьютер №3"/>
+
+                        </ComboBox>
+
+                        <TextBlock Text="Название заявки"/>
+
+                        <TextBox x:Name="TitleBox"
+                     Height="32"
+                     MaxLength="200"
+                     Margin="0,5,0,15"/>
+
+                        <TextBlock Text="Описание неисправности"/>
+
+                        <TextBox x:Name="DescriptionBox"
+                     Height="110"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     Margin="0,5,0,15"/>
+
+                        <StackPanel Orientation="Horizontal">
+
+                            <Button Content="Создать заявку"
+                        Width="150"
+                        Height="32"
+                        Click="CreateRequest_Click"/>
+
+                            <Button Content="Очистить"
+                        Width="100"
+                        Height="32"
+                        Margin="10,0,0,0"
+                        Click="ClearRequest_Click"/>
+
+                        </StackPanel>
+
+                    </StackPanel>
+
+                </ScrollViewer>
 
             </TabItem>
 
             <TabItem Header="ИИ-помощник"
-                     x:Name="AiTab">
+         x:Name="AiTab">
 
-                <Grid Margin="15">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-                </Grid>
+                    <StackPanel Margin="20">
+
+                        <TextBlock Text="ИИ-помощник GigaChat"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Опишите возникшую неисправность"/>
+
+                        <TextBox x:Name="ProblemBox"
+                     Height="70"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MaxLength="2000"
+                     Margin="0,5,0,10"/>
+
+                        <Button Content="Получить рекомендации"
+                    Width="200"
+                    Height="32"
+                    HorizontalAlignment="Left"
+                    Click="GetRecommendations_Click"/>
+
+                        <TextBlock Text="Рекомендации GigaChat"
+                       FontWeight="Bold"
+                       Margin="0,15,0,5"/>
+
+                        <TextBox x:Name="RecommendationsBox"
+                     Height="150"
+                     IsReadOnly="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     Background="#F5F5F5"/>
+
+                        <TextBlock Text="Какие действия вы выполнили?"
+                       Margin="0,15,0,5"/>
+
+                        <TextBox x:Name="AttemptedActionsBox"
+                     Height="70"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MaxLength="4000"/>
+
+                        <CheckBox x:Name="IsSolvedBox"
+                      Content="Проблема устранена"
+                      Margin="0,15,0,15"/>
+
+                        <StackPanel Orientation="Horizontal">
+
+                            <Button Content="Сохранить результат"
+                        Width="170"
+                        Height="32"
+                        Click="SaveConsultation_Click"/>
+
+                            <Button Content="Создать заявку"
+                        Width="150"
+                        Height="32"
+                        Margin="10,0,0,0"
+                        Click="CreateFromAi_Click"/>
+
+                        </StackPanel>
+
+                    </StackPanel>
+
+                </ScrollViewer>
 
             </TabItem>
 
             <TabItem Header="Консультации"
-                     x:Name="ConsultationsTab">
+         x:Name="ConsultationsTab">
 
                 <Grid Margin="15">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="История консультаций"
+                   FontSize="20"
+                   FontWeight="Bold"/>
+
+                    <Button Grid.Row="1"
+                Content="Обновить"
+                Width="110"
+                Height="30"
+                HorizontalAlignment="Left"
+                Margin="0,10,0,10"
+                Click="RefreshConsultations_Click"/>
+
+                    <DataGrid x:Name="ConsultationsGrid"
+                  Grid.Row="2"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single">
+
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Header="№"
+                                    Binding="{Binding Id}"
+                                    Width="50"/>
+
+                            <DataGridTextColumn Header="Неисправность"
+                                    Binding="{Binding Problem}"
+                                    Width="*"/>
+
+                            <DataGridTextColumn Header="Результат"
+                                    Binding="{Binding Result}"
+                                    Width="150"/>
+
+                            <DataGridTextColumn Header="Дата"
+                                    Binding="{Binding CreatedAt}"
+                                    Width="150"/>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                    <Button Grid.Row="3"
+                Content="Открыть консультацию"
+                Width="180"
+                Height="30"
+                HorizontalAlignment="Left"
+                Margin="0,10,0,0"
+                Click="OpenConsultation_Click"/>
 
                 </Grid>
 
