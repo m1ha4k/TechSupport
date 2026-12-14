@@ -5,8 +5,56 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TechSupport.Client.Windows"
         mc:Ignorable="d"
-        Title="RegisterWindow" Height="450" Width="800">
+        Title="TechSupport — Регистрация"
+        Height="470"
+        Width="400"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="White">
+
     <Grid>
-        
+        <StackPanel Width="280"
+                    VerticalAlignment="Center">
+
+            <TextBlock Text="Регистрация"
+                       FontSize="24"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,20"/>
+
+            <TextBlock Text="ФИО"/>
+
+            <TextBox x:Name="FullNameBox"
+                     Height="30"
+                     Margin="0,5,0,10"/>
+
+            <TextBlock Text="Логин"/>
+
+            <TextBox x:Name="LoginBox"
+                     Height="30"
+                     Margin="0,5,0,10"/>
+
+            <TextBlock Text="Пароль"/>
+
+            <PasswordBox x:Name="PasswordBox"
+                         Height="30"
+                         Margin="0,5,0,10"/>
+
+            <TextBlock Text="Повторите пароль"/>
+
+            <PasswordBox x:Name="ConfirmPasswordBox"
+                         Height="30"
+                         Margin="0,5,0,15"/>
+
+            <Button Content="Зарегистрироваться"
+                    Height="32"
+                    Click="Register_Click"/>
+
+            <Button Content="Назад"
+                    Height="30"
+                    Margin="0,10,0,0"
+                    Click="Back_Click"/>
+
+        </StackPanel>
     </Grid>
 </Window>

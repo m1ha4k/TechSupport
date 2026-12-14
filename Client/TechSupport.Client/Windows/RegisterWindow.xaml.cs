@@ -1,27 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+﻿using System.Windows;
 
 namespace TechSupport.Client.Windows
 {
-    /// <summary>
-    /// Логика взаимодействия для RegisterWindow.xaml
-    /// </summary>
     public partial class RegisterWindow : Window
     {
         public RegisterWindow()
         {
             InitializeComponent();
+        }
+
+        // Проверка регистрационных данных
+        private void Register_Click(
+            object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(FullNameBox.Text) ||
+                string.IsNullOrWhiteSpace(LoginBox.Text) ||
+                string.IsNullOrWhiteSpace(PasswordBox.Password) ||
+                string.IsNullOrWhiteSpace(ConfirmPasswordBox.Password))
+            {
+                MessageBox.Show("Заполните все поля");
+            }
+            else if (PasswordBox.Password.Length < 8)
+            {
+                MessageBox.Show(
+                    "Пароль должен содержать минимум 8 символов");
+            }
+            else if (PasswordBox.Password !=
+                     ConfirmPasswordBox.Password)
+            {
+                MessageBox.Show("Пароли не совпадают");
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Регистрация будет подключена через REST API");
+            }
+        }
+
+        // Возвращение к авторизации
+        private void Back_Click(
+            object sender, RoutedEventArgs e)
+        {
+            Close();
         }
     }
 }
