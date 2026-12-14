@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using TechSupport.Client.Models;
 
 namespace TechSupport.Client.Windows
 {
@@ -17,33 +18,42 @@ namespace TechSupport.Client.Windows
         {
             RequestsGrid.ItemsSource = new[]
             {
-                new
-                {
-                    Id = 1,
-                    EquipmentId = 1,
-                    Title = "Компьютер не включается",
-                    Status = "Выполнена",
-                    CreatedAt = "14.12.2026"
-                },
+        new RequestModel
+        {
+            Id = 1,
+            EquipmentId = 1,
+            Employee = "Лобанов Михаил Анатольевич",
+            Title = "Компьютер не включается",
+            Description = "Компьютер не реагирует на кнопку питания.",
+            Status = "Выполнена",
+            CreatedAt = "14.12.2026",
+            Result = "Работоспособность восстановлена."
+        },
 
-                new
-                {
-                    Id = 2,
-                    EquipmentId = 2,
-                    Title = "Нет изображения на мониторе",
-                    Status = "Новая",
-                    CreatedAt = "14.12.2026"
-                },
+        new RequestModel
+        {
+            Id = 2,
+            EquipmentId = 2,
+            Employee = "Лобанов Михаил Анатольевич",
+            Title = "Нет изображения на мониторе",
+            Description = "Компьютер включается, но изображения нет.",
+            Status = "Новая",
+            CreatedAt = "14.12.2026",
+            Recommendations = "Проверьте подключение монитора.",
+            AttemptedActions = "Проверены кабели. Проблема осталась."
+        },
 
-                new
-                {
-                    Id = 3,
-                    EquipmentId = 3,
-                    Title = "Не работает клавиатура",
-                    Status = "В работе",
-                    CreatedAt = "14.12.2026"
-                }
-            };
+        new RequestModel
+        {
+            Id = 3,
+            EquipmentId = 3,
+            Employee = "Лобанов Михаил Анатольевич",
+            Title = "Не работает клавиатура",
+            Description = "Клавиатура не реагирует на нажатия.",
+            Status = "В работе",
+            CreatedAt = "14.12.2026"
+        }
+    };
         }
         // Создание заявки
         private void CreateRequest_Click(
@@ -192,17 +202,18 @@ namespace TechSupport.Client.Windows
 
         // Открытие выбранной заявки
         private void OpenRequest_Click(
-            object sender, RoutedEventArgs e)
+    object sender, RoutedEventArgs e)
         {
-            if (RequestsGrid.SelectedItem == null)
+            if (RequestsGrid.SelectedItem is RequestModel request)
             {
-                MessageBox.Show("Выберите заявку");
+                RequestWindow window =
+                    new RequestWindow(request, false);
+
+                window.ShowDialog();
             }
             else
             {
-                RequestWindow window = new RequestWindow();
-
-                window.ShowDialog();
+                MessageBox.Show("Выберите заявку");
             }
         }
 
