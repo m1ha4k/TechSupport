@@ -56,6 +56,14 @@ namespace TechSupport.Server.Controllers
                         Administrator = x.Admin == null
                             ? null : x.Admin.FullName,
                         x.AiConsultationId,
+                        AiConsultation = x.AiConsultation == null ? null : new
+                        {
+                            x.AiConsultation.Id,
+                            x.AiConsultation.Problem,
+                            x.AiConsultation.Recommendations,
+                            x.AiConsultation.AttemptedActions,
+                            x.AiConsultation.IsSolved
+                        },
                         x.Result,
                         x.CreatedAt,
                         x.ClosedAt

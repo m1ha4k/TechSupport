@@ -36,6 +36,9 @@ builder.Services.AddControllers();
 // Подключение сервиса JWT
 builder.Services.AddScoped<JwtService>();
 
+// Подключение сервиса GigaChat
+builder.Services.AddScoped<GigaChatService>();
+
 // Настройка аутентификации
 builder.Services.AddAuthentication(
     JwtBearerDefaults.AuthenticationScheme
