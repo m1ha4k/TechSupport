@@ -8,6 +8,17 @@ using TechSupport.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Настройка JWT для локальной разработки
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration["Jwt:Key"] ??=
+        "TechSupport_Development_Only_Key_2026";
+
+    builder.Configuration["Jwt:Issuer"] ??= "TechSupport";
+    builder.Configuration["Jwt:Audience"] ??= "TechSupport.Client";
+    builder.Configuration["Jwt:ExpiresMinutes"] ??= "120";
+}
+
 // Подключение к базе данных
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
