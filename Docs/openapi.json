@@ -1,0 +1,785 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "TechSupport.Server",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/ai/consultations": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConsultationDto"
+              },
+              "example": {
+                "problem": "Принтер подключён, но документы остаются в очереди."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConsultationDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConsultationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Запись создана. id, problem, recommendations, isSolved, createdAt"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          },
+          "502": {
+            "description": "Не удалось получить ответ GigaChat"
+          }
+        },
+        "summary": "Получить рекомендации GigaChat",
+        "description": "Доступ — Сотрудник. Ответ — id, problem, recommendations, isSolved, createdAt.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. Массив консультаций с attemptedActions"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "История своих консультаций",
+        "description": "Доступ — Сотрудник. Ответ — Массив консультаций с attemptedActions.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ai/consultations/{id}": {
+      "put": {
+        "tags": [
+          "Ai"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConsultationDto"
+              },
+              "example": {
+                "attemptedActions": "Проверила бумагу и перезапустила принтер. Очередь не изменилась.",
+                "isSolved": false
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConsultationDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConsultationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. id, attemptedActions, isSolved, message"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "404": {
+            "description": "Запись не найдена"
+          },
+          "409": {
+            "description": "Логин занят или консультация уже связана с заявкой"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Сохранить действия и результат",
+        "description": "Доступ — Сотрудник. Ответ — id, attemptedActions, isSolved, message.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              },
+              "example": {
+                "fullName": "Анна Орлова",
+                "login": "orlova_demo",
+                "password": "<новый пароль>"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Запись создана. id, fullName, login, message"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "409": {
+            "description": "Логин занят или консультация уже связана с заявкой"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Регистрация сотрудника",
+        "description": "Доступ — Все. Ответ — id, fullName, login, message.",
+        "security": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              },
+              "example": {
+                "login": "orlova_demo",
+                "password": "<ваш пароль>"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. id, fullName, role, token"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Вход по логину и паролю",
+        "description": "Доступ — Все. Ответ — id, fullName, role, token.",
+        "security": []
+      }
+    },
+    "/api/requests": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. Массив заявок с вложенным объектом aiConsultation или null"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Сотруднику свои заявки, администратору все",
+        "description": "Доступ — Обе роли. Ответ — Массив заявок с вложенным объектом aiConsultation или null.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestDto"
+              },
+              "example": {
+                "equipmentId": 12,
+                "title": "Не печатает принтер",
+                "description": "Документы остаются в очереди после перезапуска.",
+                "aiConsultationId": 7
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Запись создана. id, message"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Создать заявку",
+        "description": "Доступ — Сотрудник. Ответ — id, message.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/requests/{id}": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. Заявка с userId и aiConsultationId без вложенной консультации"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "404": {
+            "description": "Запись не найдена"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Заявка владельца или любая для администратора",
+        "description": "Доступ — Обе роли. Ответ — Заявка с userId и aiConsultationId без вложенной консультации.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRequestDto"
+              },
+              "example": {
+                "statusId": 3,
+                "result": "Очищена очередь. Пробная страница напечатана."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRequestDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. id, status, message"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "404": {
+            "description": "Запись не найдена"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Назначить себя исполнителем и обновить статус",
+        "description": "Доступ — Администратор. Ответ — id, status, message.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/statuses": {
+      "get": {
+        "tags": [
+          "Statuses"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. Массив объектов id, name"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Справочник статусов",
+        "description": "Доступ — Обе роли. Ответ — Массив объектов id, name.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/test": {
+      "get": {
+        "tags": [
+          "Test"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. Строка о результате подключения"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Проверить соединение с MySQL",
+        "description": "Доступ — Все. Ответ — Строка о результате подключения.",
+        "security": []
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. id, fullName, login, role"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "404": {
+            "description": "Запись не найдена"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Свой профиль",
+        "description": "Доступ — Обе роли. Ответ — id, fullName, login, role.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. Массив профилей"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Пользователи по ФИО",
+        "description": "Доступ — Администратор. Ответ — Массив профилей.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успешный запрос. id, fullName, login, role"
+          },
+          "400": {
+            "description": "Ошибка данных или недопустимое действие"
+          },
+          "401": {
+            "description": "Не пройдена авторизация"
+          },
+          "403": {
+            "description": "Нет доступа к операции или записи"
+          },
+          "404": {
+            "description": "Запись не найдена"
+          },
+          "500": {
+            "description": "Ошибка сервера"
+          }
+        },
+        "summary": "Профиль по номеру",
+        "description": "Доступ — Администратор. Ответ — id, fullName, login, role.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "token": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateConsultationDto": {
+        "required": [
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "problem": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateRequestDto": {
+        "required": [
+          "description",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "equipmentId": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "description": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "aiConsultationId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginDto": {
+        "required": [
+          "login",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "login": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "password": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      },
+      "RegisterDto": {
+        "required": [
+          "fullName",
+          "login",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          },
+          "login": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string"
+          },
+          "password": {
+            "minLength": 8,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateConsultationDto": {
+        "required": [
+          "attemptedActions"
+        ],
+        "type": "object",
+        "properties": {
+          "attemptedActions": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "isSolved": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateRequestDto": {
+        "type": "object",
+        "properties": {
+          "statusId": {
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "result": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Р’РІРµРґРёС‚Рµ JWT-С‚РѕРєРµРЅ",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://localhost:7277"
+    }
+  ]
+}
