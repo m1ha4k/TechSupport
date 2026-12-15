@@ -63,18 +63,11 @@
                                    VerticalAlignment="Center"/>
 
                         <ComboBox x:Name="StatusFilterBox"
-                                  Width="150"
-                                  Height="30"
-                                  SelectedIndex="0"
-                                  Margin="10,0,10,0">
-
-                            <ComboBoxItem Content="Все"/>
-                            <ComboBoxItem Content="Новая"/>
-                            <ComboBoxItem Content="В работе"/>
-                            <ComboBoxItem Content="Выполнена"/>
-                            <ComboBoxItem Content="Отклонена"/>
-
-                        </ComboBox>
+                                 Width="150"
+                                 Height="30"
+                                 Margin="10,0,10,0"
+                                 DisplayMemberPath="Name"
+                                 SelectedValuePath="Id"/>
 
                         <Button Content="Обновить"
                                 Width="110"
@@ -113,7 +106,7 @@
                                                 Width="120"/>
 
                             <DataGridTextColumn Header="Дата создания"
-                                                Binding="{Binding CreatedAt}"
+                                                Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}"
                                                 Width="130"/>
 
                         </DataGrid.Columns>

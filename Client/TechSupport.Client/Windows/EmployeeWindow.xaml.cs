@@ -1,23 +1,27 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using TechSupport.Client.Models;
 using TechSupport.Client.Contexts;
+using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace TechSupport.Client.Windows
 {
     public partial class EmployeeWindow : Window
     {
-        private UsersContext usersContext = new UsersContext();
+        private readonly UsersContext usersContext = new UsersContext();
+        private readonly RequestsContext requestsContext = new RequestsContext();
+
         public EmployeeWindow()
         {
             InitializeComponent();
 
             Loaded += EmployeeWindow_Loaded;
 
-            LoadRequests();
             LoadConsultations();
         }
 
-        // Получение информации о сотруднике
+        // Загрузка данных сотрудника
         private async void EmployeeWindow_Loaded(
             object sender, RoutedEventArgs e)
         {
@@ -32,75 +36,105 @@ namespace TechSupport.Client.Windows
             }
             catch (Exception)
             {
-                MessageBox.Show("Ошибка получения данных пользователя");
+                MessageBox.Show("Ошибка получения данных сотрудника");
+            }
+
+            await LoadRequestsAsync();
+        }
+
+        // Загрузка заявок сотрудника
+        private async Task LoadRequestsAsync()
+        {
+            try
+            {
+                RequestsGrid.ItemsSource =
+                    await requestsContext.GetRequestsAsync();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка загрузки заявок");
             }
         }
 
-        // Загрузка демонстрационных заявок
-        private void LoadRequests()
-        {
-            RequestsGrid.ItemsSource = new[]
-            {
-        new RequestModel
-        {
-            Id = 1,
-            EquipmentId = 1,
-            Employee = "Лобанов Михаил Анатольевич",
-            Title = "Компьютер не включается",
-            Description = "Компьютер не реагирует на кнопку питания.",
-            Status = "Выполнена",
-            CreatedAt = "14.12.2026",
-            Result = "Работоспособность восстановлена."
-        },
-
-        new RequestModel
-        {
-            Id = 2,
-            EquipmentId = 2,
-            Employee = "Лобанов Михаил Анатольевич",
-            Title = "Нет изображения на мониторе",
-            Description = "Компьютер включается, но изображения нет.",
-            Status = "Новая",
-            CreatedAt = "14.12.2026",
-            Recommendations = "Проверьте подключение монитора.",
-            AttemptedActions = "Проверены кабели. Проблема осталась."
-        },
-
-        new RequestModel
-        {
-            Id = 3,
-            EquipmentId = 3,
-            Employee = "Лобанов Михаил Анатольевич",
-            Title = "Не работает клавиатура",
-            Description = "Клавиатура не реагирует на нажатия.",
-            Status = "В работе",
-            CreatedAt = "14.12.2026"
-        }
-    };
-        }
         // Создание заявки
-        private void CreateRequest_Click(
+        private async void CreateRequest_Click(
             object sender, RoutedEventArgs e)
         {
-            if (EquipmentBox.SelectedIndex == -1)
+            if (EquipmentBox.SelectedItem is not ComboBoxItem equipment)
             {
                 MessageBox.Show("Выберите оборудование");
+                return;
             }
-            else if (string.IsNullOrWhiteSpace(TitleBox.Text))
+
+            if (string.IsNullOrWhiteSpace(TitleBox.Text))
             {
                 MessageBox.Show("Введите название заявки");
+                return;
             }
-            else if (string.IsNullOrWhiteSpace(DescriptionBox.Text))
-            {
-                MessageBox.Show("Введите описание неисправности");
-            }
-            else
+
+            if (TitleBox.Text.Trim().Length > 200)
             {
                 MessageBox.Show(
-                    "Данные заявки заполнены корректно. " +
-                    "Отправка будет подключена через REST API");
+                    "Название не должно превышать 200 символов");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(DescriptionBox.Text))
+            {
+                MessageBox.Show("Введите описание неисправности");
+                return;
+            }
+
+            if (!uint.TryParse(equipment.Tag?.ToString(),
+                out uint equipmentId))
+            {
+                MessageBox.Show("Ошибка выбора оборудования");
+                return;
+            }
+
+            Button button = (Button)sender;
+            button.IsEnabled = false;
+
+            try
+            {
+                CreateRequestModel model = new CreateRequestModel
+                {
+                    EquipmentId = equipmentId,
+                    Title = TitleBox.Text.Trim(),
+                    Description = DescriptionBox.Text.Trim(),
+                    AiConsultationId = null
+                };
+
+                bool result =
+                    await requestsContext.CreateRequestAsync(model);
+
+                if (result)
+                {
+                    MessageBox.Show("Заявка успешно создана");
+
+                    EquipmentBox.SelectedIndex = -1;
+                    TitleBox.Clear();
+                    DescriptionBox.Clear();
+
+                    await LoadRequestsAsync();
+
+                    MainTabs.SelectedItem = RequestsTab;
+                }
+                else
+                {
+                    MessageBox.Show("Не удалось создать заявку");
+                }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка подключения к серверу");
+            }
+            finally
+            {
+                button.IsEnabled = true;
             }
         }
+
         // Получение демонстрационных рекомендаций
         private void GetRecommendations_Click(
             object sender, RoutedEventArgs e)
@@ -164,27 +198,28 @@ namespace TechSupport.Client.Windows
                 MainTabs.SelectedItem = CreateRequestTab;
             }
         }
+
         // Загрузка демонстрационных консультаций
         private void LoadConsultations()
         {
             ConsultationsGrid.ItemsSource = new[]
             {
-        new
-        {
-            Id = 1,
-            Problem = "Нет изображения на мониторе",
-            Result = "Не устранена",
-            CreatedAt = "14.12.2026"
-        },
+                new
+                {
+                    Id = 1,
+                    Problem = "Нет изображения на мониторе",
+                    Result = "Не устранена",
+                    CreatedAt = "14.12.2026"
+                },
 
-        new
-        {
-            Id = 2,
-            Problem = "Не работает клавиатура",
-            Result = "Устранена",
-            CreatedAt = "14.12.2026"
-        }
-    };
+                new
+                {
+                    Id = 2,
+                    Problem = "Не работает клавиатура",
+                    Result = "Устранена",
+                    CreatedAt = "14.12.2026"
+                }
+            };
         }
 
         // Обновление истории консультаций
@@ -208,6 +243,7 @@ namespace TechSupport.Client.Windows
                     "Просмотр консультации будет подключён через REST API");
             }
         }
+
         // Очистка полей заявки
         private void ClearRequest_Click(
             object sender, RoutedEventArgs e)
@@ -216,16 +252,17 @@ namespace TechSupport.Client.Windows
             TitleBox.Clear();
             DescriptionBox.Clear();
         }
+
         // Обновление списка заявок
-        private void RefreshRequests_Click(
+        private async void RefreshRequests_Click(
             object sender, RoutedEventArgs e)
         {
-            LoadRequests();
+            await LoadRequestsAsync();
         }
 
         // Открытие выбранной заявки
         private void OpenRequest_Click(
-    object sender, RoutedEventArgs e)
+            object sender, RoutedEventArgs e)
         {
             if (RequestsGrid.SelectedItem is RequestModel request)
             {
@@ -244,6 +281,8 @@ namespace TechSupport.Client.Windows
         private void Logout_Click(
             object sender, RoutedEventArgs e)
         {
+            ApiContext.ClearToken();
+
             LoginWindow window = new LoginWindow();
 
             window.Show();

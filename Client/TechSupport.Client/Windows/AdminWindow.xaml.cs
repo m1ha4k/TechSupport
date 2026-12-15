@@ -11,16 +11,17 @@ namespace TechSupport.Client.Windows
     public partial class AdminWindow : Window
     {
         private readonly UsersContext usersContext = new UsersContext();
+        private RequestsContext requestsContext = new RequestsContext();
+
+        private StatusesContext statusesContext = new StatusesContext();
         public AdminWindow()
         {
             InitializeComponent();
 
             Loaded += AdminWindow_Loaded;
-
-            LoadRequests();
         }
 
-        // Получение информации об администраторе
+        // Загрузка данных администратора
         private async void AdminWindow_Loaded(
             object sender, RoutedEventArgs e)
         {
@@ -32,70 +33,58 @@ namespace TechSupport.Client.Windows
                 {
                     UserNameText.Text = "Пользователь: " + user.FullName;
                 }
+
+                await LoadStatusesAsync();
+                await LoadRequestsAsync();
+                await LoadUsersAsync();
             }
             catch (Exception)
             {
-                MessageBox.Show("Ошибка получения данных пользователя");
+                MessageBox.Show("Ошибка загрузки данных администратора");
             }
-
-            await LoadUsersAsync();
         }
-
-        // Загрузка демонстрационных заявок
-        private void LoadRequests()
+        // Получение статусов заявок
+        private async Task LoadStatusesAsync()
         {
-            var requests = new[]
+            try
             {
-                new RequestModel
-                {
-                    Id = 1,
-                    EquipmentId = 1,
-                    Employee = "Лобанов Михаил Анатольевич",
-                    Title = "Компьютер не включается",
-                    Description = "Компьютер не реагирует на кнопку питания.",
-                    Status = "Выполнена",
-                    CreatedAt = "14.12.2026",
-                    Result = "Работоспособность восстановлена."
-                },
+                var statuses = await statusesContext.GetStatusesAsync();
 
-                new RequestModel
+                statuses.Insert(0, new StatusModel
                 {
-                    Id = 2,
-                    EquipmentId = 2,
-                    Employee = "Лобанов Михаил Анатольевич",
-                    Title = "Нет изображения на мониторе",
-                    Description = "Компьютер включается, но изображения нет.",
-                    Status = "Новая",
-                    CreatedAt = "14.12.2026",
-                    Recommendations = "Проверьте питание и подключение монитора.",
-                    AttemptedActions = "Проверены кабели. Проблема осталась."
-                },
+                    Id = 0,
+                    Name = "Все"
+                });
 
-                new RequestModel
+                StatusFilterBox.ItemsSource = statuses;
+
+                StatusFilterBox.SelectedIndex = 0;
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка загрузки статусов");
+            }
+        }
+        // Получение и фильтрация заявок
+        private async Task LoadRequestsAsync()
+        {
+            try
+            {
+                var requests = await requestsContext.GetRequestsAsync();
+
+                if (StatusFilterBox.SelectedItem is StatusModel status
+                    && status.Id != 0)
                 {
-                    Id = 3,
-                    EquipmentId = 3,
-                    Employee = "Иванов Иван Иванович",
-                    Title = "Не работает клавиатура",
-                    Description = "Клавиатура не реагирует на нажатия.",
-                    Status = "В работе",
-                    CreatedAt = "14.12.2026"
+                    requests = requests
+                        .Where(x => x.StatusId == status.Id)
+                        .ToList();
                 }
-            };
 
-            string status =
-                (StatusFilterBox.SelectedItem as ComboBoxItem)?
-                .Content.ToString() ?? "Все";
-
-            if (status == "Все")
-            {
                 RequestsGrid.ItemsSource = requests;
             }
-            else
+            catch (Exception)
             {
-                RequestsGrid.ItemsSource = requests
-                    .Where(x => x.Status == status)
-                    .ToList();
+                MessageBox.Show("Ошибка загрузки заявок");
             }
         }
 
@@ -112,10 +101,11 @@ namespace TechSupport.Client.Windows
             }
         }
 
-        private void RefreshRequests_Click(
+        // Обновление списка заявок
+        private async void RefreshRequests_Click(
             object sender, RoutedEventArgs e)
         {
-            LoadRequests();
+            await LoadRequestsAsync();
         }
 
         private async void RefreshUsers_Click(
