@@ -114,7 +114,8 @@ namespace TechSupport.Client.Windows
             await LoadUsersAsync();
         }
 
-        private void OpenRequest_Click(
+        // Открытие и редактирование заявки
+        private async void OpenRequest_Click(
             object sender, RoutedEventArgs e)
         {
             if (RequestsGrid.SelectedItem is RequestModel request)
@@ -122,7 +123,10 @@ namespace TechSupport.Client.Windows
                 RequestWindow window =
                     new RequestWindow(request, true);
 
-                window.ShowDialog();
+                if (window.ShowDialog() == true)
+                {
+                    await LoadRequestsAsync();
+                }
             }
             else
             {

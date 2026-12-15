@@ -26,5 +26,16 @@ namespace TechSupport.Client.Contexts
 
             return response.IsSuccessStatusCode;
         }
+
+        // Изменение статуса и результата ремонта
+        public async Task<bool> UpdateRequestAsync(
+            int id, UpdateRequestModel model)
+        {
+            using HttpResponseMessage response =
+                await ApiContext.Client.PutAsJsonAsync(
+                    $"requests/{id}", model);
+
+            return response.IsSuccessStatusCode;
+        }
     }
 }
