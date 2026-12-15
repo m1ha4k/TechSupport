@@ -138,8 +138,6 @@ namespace TechSupport.Client.Windows
                 button.IsEnabled = true;
             }
         }
-
-        // Получение демонстрационных рекомендаций
         // Получение рекомендаций GigaChat
         private async void GetRecommendations_Click(
             object sender, RoutedEventArgs e)
@@ -179,6 +177,7 @@ namespace TechSupport.Client.Windows
                     RecommendationsBox.Text =
                         currentConsultation.Recommendations;
 
+                    await LoadConsultationsAsync();
                 }
                 else
                 {
