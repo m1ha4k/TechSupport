@@ -1,18 +1,44 @@
-﻿using System.Linq;
+﻿using System;
+using System.Threading.Tasks;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using TechSupport.Client.Models;
+using TechSupport.Client.Contexts;
 
 namespace TechSupport.Client.Windows
 {
     public partial class AdminWindow : Window
     {
+        private readonly UsersContext usersContext = new UsersContext();
         public AdminWindow()
         {
             InitializeComponent();
 
+            Loaded += AdminWindow_Loaded;
+
             LoadRequests();
-            LoadUsers();
+        }
+
+        // Получение информации об администраторе
+        private async void AdminWindow_Loaded(
+            object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var user = await usersContext.GetCurrentUserAsync();
+
+                if (user != null)
+                {
+                    UserNameText.Text = "Пользователь: " + user.FullName;
+                }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка получения данных пользователя");
+            }
+
+            await LoadUsersAsync();
         }
 
         // Загрузка демонстрационных заявок
@@ -73,27 +99,17 @@ namespace TechSupport.Client.Windows
             }
         }
 
-        // Загрузка демонстрационных пользователей
-        private void LoadUsers()
+        // Получение пользователей с сервера
+        private async Task LoadUsersAsync()
         {
-            UsersGrid.ItemsSource = new[]
+            try
             {
-                new
-                {
-                    Id = 1,
-                    FullName = "Лобанов Михаил Анатольевич",
-                    Login = "lobanov",
-                    Role = "Сотрудник"
-                },
-
-                new
-                {
-                    Id = 2,
-                    FullName = "Системный администратор",
-                    Login = "admin",
-                    Role = "Администратор"
-                }
-            };
+                UsersGrid.ItemsSource = await usersContext.GetUsersAsync();
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка загрузки пользователей");
+            }
         }
 
         private void RefreshRequests_Click(
@@ -102,10 +118,10 @@ namespace TechSupport.Client.Windows
             LoadRequests();
         }
 
-        private void RefreshUsers_Click(
+        private async void RefreshUsers_Click(
             object sender, RoutedEventArgs e)
         {
-            LoadUsers();
+            await LoadUsersAsync();
         }
 
         private void OpenRequest_Click(
@@ -127,6 +143,7 @@ namespace TechSupport.Client.Windows
         private void Logout_Click(
             object sender, RoutedEventArgs e)
         {
+            ApiContext.ClearToken();
             LoginWindow window = new LoginWindow();
 
             window.Show();

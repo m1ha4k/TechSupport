@@ -1,16 +1,39 @@
 ﻿using System.Windows;
 using TechSupport.Client.Models;
+using TechSupport.Client.Contexts;
 
 namespace TechSupport.Client.Windows
 {
     public partial class EmployeeWindow : Window
     {
+        private UsersContext usersContext = new UsersContext();
         public EmployeeWindow()
         {
             InitializeComponent();
 
+            Loaded += EmployeeWindow_Loaded;
+
             LoadRequests();
             LoadConsultations();
+        }
+
+        // Получение информации о сотруднике
+        private async void EmployeeWindow_Loaded(
+            object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var user = await usersContext.GetCurrentUserAsync();
+
+                if (user != null)
+                {
+                    UserNameText.Text = "Пользователь: " + user.FullName;
+                }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show("Ошибка получения данных пользователя");
+            }
         }
 
         // Загрузка демонстрационных заявок
