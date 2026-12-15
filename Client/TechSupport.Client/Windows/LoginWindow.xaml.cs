@@ -1,40 +1,70 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
+using TechSupport.Client.Contexts;
+using TechSupport.Client.Models;
 
 namespace TechSupport.Client.Windows
 {
     public partial class LoginWindow : Window
     {
+        private AuthContext authContext = new AuthContext();
+
         public LoginWindow()
         {
             InitializeComponent();
         }
 
-        private void Login_Click(
+        // Авторизация пользователя
+        private async void Login_Click(
             object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(LoginBox.Text) ||
                 string.IsNullOrWhiteSpace(PasswordBox.Password))
             {
                 MessageBox.Show("Введите логин и пароль");
+                return;
             }
-            else if (LoginBox.Text == "admin")
-            {
-                AdminWindow window = new AdminWindow();
 
-                window.Show();
+            try
+            {
+                LoginModel model = new LoginModel
+                {
+                    Login = LoginBox.Text.Trim(),
+                    Password = PasswordBox.Password
+                };
+
+                var user = await authContext.LoginAsync(model);
+
+                if (user == null)
+                {
+                    MessageBox.Show("Неверный логин или пароль");
+                    return;
+                }
+
+                // Сохранение JWT-токена
+                ApiContext.SetToken(user.Token);
+
+                // Проверка роли пользователя
+                if (user.Role == "Администратор")
+                {
+                    AdminWindow window = new AdminWindow();
+                    window.Show();
+                }
+                else
+                {
+                    EmployeeWindow window = new EmployeeWindow();
+                    window.Show();
+                }
 
                 Close();
             }
-            else
+            catch (Exception)
             {
-                EmployeeWindow window = new EmployeeWindow();
-
-                window.Show();
-
-                Close();
+                MessageBox.Show("Ошибка подключения к серверу");
             }
         }
 
+        // Переход к регистрации
         private void Register_Click(
             object sender, RoutedEventArgs e)
         {
