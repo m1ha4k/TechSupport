@@ -291,7 +291,7 @@
                                     Width="150"/>
 
                             <DataGridTextColumn Header="Дата"
-                                    Binding="{Binding CreatedAt}"
+                                    Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
                                     Width="150"/>
 
                         </DataGrid.Columns>

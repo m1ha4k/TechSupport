@@ -4,6 +4,7 @@ using TechSupport.Client.Models;
 using TechSupport.Client.Contexts;
 using System.Threading.Tasks;
 using System.Windows.Controls;
+using System.Net.Http;
 
 namespace TechSupport.Client.Windows
 {
@@ -11,15 +12,16 @@ namespace TechSupport.Client.Windows
     {
         private readonly UsersContext usersContext = new UsersContext();
         private readonly RequestsContext requestsContext = new RequestsContext();
+        private readonly AiContext aiContext = new AiContext();
 
+        private ConsultationModel? currentConsultation;
+        private int? selectedConsultationId;
         public EmployeeWindow()
-        {
-            InitializeComponent();
+{
+    InitializeComponent();
 
-            Loaded += EmployeeWindow_Loaded;
-
-            LoadConsultations();
-        }
+    Loaded += EmployeeWindow_Loaded;
+}
 
         // Загрузка данных сотрудника
         private async void EmployeeWindow_Loaded(
@@ -40,6 +42,7 @@ namespace TechSupport.Client.Windows
             }
 
             await LoadRequestsAsync();
+            await LoadConsultationsAsync();
         }
 
         // Загрузка заявок сотрудника
@@ -102,7 +105,7 @@ namespace TechSupport.Client.Windows
                     EquipmentId = equipmentId,
                     Title = TitleBox.Text.Trim(),
                     Description = DescriptionBox.Text.Trim(),
-                    AiConsultationId = null
+                    AiConsultationId = selectedConsultationId
                 };
 
                 bool result =
@@ -115,6 +118,7 @@ namespace TechSupport.Client.Windows
                     EquipmentBox.SelectedIndex = -1;
                     TitleBox.Clear();
                     DescriptionBox.Clear();
+                    selectedConsultationId = null;
 
                     await LoadRequestsAsync();
 
@@ -136,111 +140,233 @@ namespace TechSupport.Client.Windows
         }
 
         // Получение демонстрационных рекомендаций
-        private void GetRecommendations_Click(
+        // Получение рекомендаций GigaChat
+        private async void GetRecommendations_Click(
             object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(ProblemBox.Text))
             {
                 MessageBox.Show("Опишите неисправность");
+                return;
             }
-            else
-            {
-                RecommendationsBox.Text =
-                    "Пример рекомендаций:\n\n" +
-                    "1. Проверьте подключение кабелей.\n" +
-                    "2. Проверьте питание оборудования.\n" +
-                    "3. Перезагрузите компьютер.\n" +
-                    "4. Если проблема осталась, создайте заявку.";
-            }
-        }
 
-        // Проверка результата консультации
-        private void SaveConsultation_Click(
-            object sender, RoutedEventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(RecommendationsBox.Text))
+            Button button = (Button)sender;
+
+            button.IsEnabled = false;
+            ProblemBox.IsReadOnly = true;
+
+            currentConsultation = null;
+
+            RecommendationsBox.Clear();
+            AttemptedActionsBox.Clear();
+            IsSolvedBox.IsChecked = false;
+
+            try
             {
-                MessageBox.Show("Сначала получите рекомендации");
+                button.Content = "Получение рекомендаций...";
+
+                CreateConsultationModel model =
+                    new CreateConsultationModel
+                    {
+                        Problem = ProblemBox.Text.Trim()
+                    };
+
+                currentConsultation =
+                    await aiContext.CreateConsultationAsync(model);
+
+                if (currentConsultation != null)
+                {
+                    RecommendationsBox.Text =
+                        currentConsultation.Recommendations;
+
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "Не удалось получить рекомендации");
+                }
             }
-            else if (string.IsNullOrWhiteSpace(AttemptedActionsBox.Text))
-            {
-                MessageBox.Show("Укажите выполненные действия");
-            }
-            else
+            catch (HttpRequestException ex)
             {
                 MessageBox.Show(
-                    "Результат заполнен корректно. " +
-                    "Сохранение будет подключено через REST API");
+                    "Ошибка получения рекомендаций: " + ex.Message);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
+            finally
+            {
+                button.IsEnabled = true;
+                button.Content = "Получить рекомендации";
+                ProblemBox.IsReadOnly = false;
             }
         }
 
-        // Переход к созданию заявки
+        // Сохранение результата консультации
+        private async void SaveConsultation_Click(
+            object sender, RoutedEventArgs e)
+        {
+            if (currentConsultation == null)
+            {
+                MessageBox.Show("Сначала получите рекомендации");
+                return;
+            }
+
+            if (ProblemBox.Text.Trim() != currentConsultation.Problem)
+            {
+                MessageBox.Show(
+                    "Описание изменилось. Получите новые рекомендации");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(AttemptedActionsBox.Text))
+            {
+                MessageBox.Show("Укажите выполненные действия");
+                return;
+            }
+
+            Button button = (Button)sender;
+            button.IsEnabled = false;
+
+            try
+            {
+                UpdateConsultationModel model =
+                    new UpdateConsultationModel
+                    {
+                        AttemptedActions =
+                            AttemptedActionsBox.Text.Trim(),
+
+                        IsSolved = IsSolvedBox.IsChecked == true
+                    };
+
+                bool result =
+                    await aiContext.UpdateConsultationAsync(
+                        currentConsultation.Id, model);
+
+                if (result)
+                {
+                    currentConsultation.AttemptedActions =
+                        model.AttemptedActions;
+
+                    currentConsultation.IsSolved =
+                        model.IsSolved;
+
+                    MessageBox.Show(
+                        "Результат консультации успешно сохранён");
+                    await LoadConsultationsAsync();
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "Не удалось сохранить результат консультации");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
+            }
+            finally
+            {
+                button.IsEnabled = true;
+            }
+        }
+
+        // Создание заявки на основе консультации
         private void CreateFromAi_Click(
             object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(RecommendationsBox.Text))
+            if (currentConsultation == null)
             {
                 MessageBox.Show("Сначала получите рекомендации");
+                return;
             }
-            else if (IsSolvedBox.IsChecked == true)
+
+            if (ProblemBox.Text.Trim() != currentConsultation.Problem)
+            {
+                MessageBox.Show(
+                    "Описание изменилось. Получите новые рекомендации");
+                return;
+            }
+
+            if (IsSolvedBox.IsChecked == true)
             {
                 MessageBox.Show("Проблема уже устранена");
+                return;
             }
-            else if (string.IsNullOrWhiteSpace(AttemptedActionsBox.Text))
+
+            if (string.IsNullOrWhiteSpace(AttemptedActionsBox.Text))
             {
                 MessageBox.Show("Укажите выполненные действия");
+                return;
             }
-            else
-            {
-                TitleBox.Text = "Неисправность оборудования";
-                DescriptionBox.Text = ProblemBox.Text;
 
-                MainTabs.SelectedItem = CreateRequestTab;
+            if (currentConsultation.AttemptedActions !=
+                AttemptedActionsBox.Text.Trim() ||
+                currentConsultation.IsSolved)
+            {
+                MessageBox.Show(
+                    "Сначала сохраните результат консультации");
+                return;
             }
+
+            selectedConsultationId = currentConsultation.Id;
+
+            TitleBox.Text = "Неисправность оборудования";
+
+            DescriptionBox.Text = currentConsultation.Problem;
+
+            MainTabs.SelectedItem = CreateRequestTab;
         }
 
-        // Загрузка демонстрационных консультаций
-        private void LoadConsultations()
+        // Получение истории консультаций с сервера
+        private async Task LoadConsultationsAsync()
         {
-            ConsultationsGrid.ItemsSource = new[]
+            try
             {
-                new
-                {
-                    Id = 1,
-                    Problem = "Нет изображения на мониторе",
-                    Result = "Не устранена",
-                    CreatedAt = "14.12.2026"
-                },
+                var consultations =
+                    await aiContext.GetConsultationsAsync();
 
-                new
-                {
-                    Id = 2,
-                    Problem = "Не работает клавиатура",
-                    Result = "Устранена",
-                    CreatedAt = "14.12.2026"
-                }
-            };
+                ConsultationsGrid.ItemsSource = consultations;
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "Ошибка загрузки истории консультаций");
+            }
         }
 
         // Обновление истории консультаций
-        private void RefreshConsultations_Click(
+        private async void RefreshConsultations_Click(
             object sender, RoutedEventArgs e)
         {
-            LoadConsultations();
+            await LoadConsultationsAsync();
         }
 
-        // Открытие консультации
+        // Открытие выбранной консультации
         private void OpenConsultation_Click(
             object sender, RoutedEventArgs e)
         {
-            if (ConsultationsGrid.SelectedItem == null)
+            if (ConsultationsGrid.SelectedItem
+                is ConsultationModel consultation)
             {
-                MessageBox.Show("Выберите консультацию");
+                currentConsultation = consultation;
+
+                ProblemBox.Text = consultation.Problem;
+
+                RecommendationsBox.Text =
+                    consultation.Recommendations;
+
+                AttemptedActionsBox.Text =
+                    consultation.AttemptedActions ?? "";
+
+                IsSolvedBox.IsChecked = consultation.IsSolved;
+
+                MainTabs.SelectedItem = AiTab;
             }
             else
             {
-                MessageBox.Show(
-                    "Просмотр консультации будет подключён через REST API");
+                MessageBox.Show("Выберите консультацию");
             }
         }
 
@@ -251,6 +377,8 @@ namespace TechSupport.Client.Windows
             EquipmentBox.SelectedIndex = -1;
             TitleBox.Clear();
             DescriptionBox.Clear();
+
+            selectedConsultationId = null;
         }
 
         // Обновление списка заявок
