@@ -61,13 +61,19 @@ namespace TechSupport.Server.Controllers
                     consultation.CreatedAt
                 });
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
+                Console.WriteLine("ОШИБКА GIGACHAT:");
+                Console.WriteLine(ex.Message);
+                Console.WriteLine(ex.InnerException?.Message);
+                Console.WriteLine(ex.StatusCode);
+
                 return StatusCode(502, new
                 {
                     Message = "Не удалось получить ответ GigaChat"
                 });
             }
+
             catch (Exception)
             {
                 return StatusCode(500, new

@@ -5,6 +5,8 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using TechSupport.Server.Data;
 using TechSupport.Server.Services;
+using TechSupport.Server.Middleware;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -99,6 +101,28 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+// Логирование запуска сервера
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    ServerLogger.Info("Сервер TechSupport успешно запущен");
+});
+
+// Логирование начала остановки сервера
+app.Lifetime.ApplicationStopping.Register(() =>
+{
+    ServerLogger.Info("Выполняется остановка сервера TechSupport");
+});
+
+// Логирование завершения работы сервера
+app.Lifetime.ApplicationStopped.Register(() =>
+{
+    ServerLogger.Info("Сервер TechSupport остановлен");
+});
+
+// Подключение логирования HTTP-запросов
+app.UseMiddleware<LoggingMiddleware>();
+
 
 if (app.Environment.IsDevelopment())
 {
