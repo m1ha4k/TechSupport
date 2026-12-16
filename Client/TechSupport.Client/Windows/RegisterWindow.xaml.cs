@@ -2,6 +2,7 @@
 using System.Windows;
 using TechSupport.Client.Contexts;
 using TechSupport.Client.Models;
+using TechSupport.Client.Services;
 
 namespace TechSupport.Client.Windows
 {
@@ -23,12 +24,14 @@ namespace TechSupport.Client.Windows
                 string.IsNullOrWhiteSpace(PasswordBox.Password) ||
                 string.IsNullOrWhiteSpace(ConfirmPasswordBox.Password))
             {
+                Logger.Warning("Регистрация: не заполнены обязательные поля");
                 MessageBox.Show("Заполните все поля");
                 return;
             }
 
             if (PasswordBox.Password.Length < 8)
             {
+                Logger.Warning("Регистрация: недостаточная длина папроля");
                 MessageBox.Show(
                     "Пароль должен содержать минимум 8 символов");
                 return;
@@ -36,6 +39,7 @@ namespace TechSupport.Client.Windows
 
             if (PasswordBox.Password != ConfirmPasswordBox.Password)
             {
+                Logger.Warning("Регистрация: Ведённые пароли не совпадают");
                 MessageBox.Show("Пароли не совпадают");
                 return;
             }
@@ -65,7 +69,8 @@ namespace TechSupport.Client.Windows
             }
             catch (Exception)
             {
-                MessageBox.Show("Ошибка подключения к серверу");
+                MessageBox.Show("Не удалось выполнить регистрацию." +
+                    "Проверьте подключение и работу сервера.");
             }
         }
 

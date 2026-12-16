@@ -2,6 +2,7 @@
 using System.Windows;
 using TechSupport.Client.Contexts;
 using TechSupport.Client.Models;
+using TechSupport.Client.Services;
 
 namespace TechSupport.Client.Windows
 {
@@ -21,6 +22,7 @@ namespace TechSupport.Client.Windows
             if (string.IsNullOrWhiteSpace(LoginBox.Text) ||
                 string.IsNullOrWhiteSpace(PasswordBox.Password))
             {
+                Logger.Warning("Попытка авторизации с незаполненными полями");
                 MessageBox.Show("Введите логин и пароль");
                 return;
             }
@@ -34,6 +36,8 @@ namespace TechSupport.Client.Windows
                 };
 
                 var user = await authContext.LoginAsync(model);
+
+                Logger.Info("Токен авторизации установлен");
 
                 if (user == null)
                 {

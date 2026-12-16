@@ -5,6 +5,7 @@ using TechSupport.Client.Contexts;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Net.Http;
+using TechSupport.Client.Services;
 
 namespace TechSupport.Client.Windows
 {
@@ -311,6 +312,10 @@ namespace TechSupport.Client.Windows
 
             selectedConsultationId = currentConsultation.Id;
 
+            Logger.Info(
+                $"Начато оформление заявки на основе" +
+                $"консультации №{currentConsultation.Id}");
+
             TitleBox.Text = "Неисправность оборудования";
 
             DescriptionBox.Text = currentConsultation.Problem;
@@ -377,7 +382,14 @@ namespace TechSupport.Client.Windows
             TitleBox.Clear();
             DescriptionBox.Clear();
 
-            selectedConsultationId = null;
+            if (selectedConsultationId.HasValue)
+            {
+                Logger.Info(
+                    $"Создана заявка на основе консультации " +
+                    $"GigaChat №{selectedConsultationId.Value}");
+
+                selectedConsultationId = null;
+            }
         }
 
         // Обновление списка заявок
