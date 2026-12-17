@@ -81,8 +81,8 @@
                                     Width="50"/>
 
                             <DataGridTextColumn Header="Оборудование"
-                                    Binding="{Binding EquipmentId}"
-                                    Width="120"/>
+                    Binding="{Binding EquipmentDisplayName}"
+                    Width="250"/>
 
                             <DataGridTextColumn Header="Название заявки"
                                     Binding="{Binding Title}"
@@ -126,15 +126,35 @@
 
                         <TextBlock Text="Оборудование"/>
 
-                        <ComboBox x:Name="EquipmentBox"
-                      Height="32"
-                      Margin="0,5,0,15">
+                        <Grid Margin="0,5,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                            <ComboBoxItem Content="Компьютер №1" Tag="1"/>
-                            <ComboBoxItem Content="Компьютер №2" Tag="2"/>
-                            <ComboBoxItem Content="Компьютер №3" Tag="3"/>
+                            <ComboBox x:Name="EquipmentBox"
+              Grid.Column="0"
+              Height="32"
+              Margin="0,0,10,0"
+              DisplayMemberPath="DisplayName"
+              SelectedValuePath="Id"
+              IsTextSearchEnabled="True"
+              VerticalContentAlignment="Center"/>
 
-                        </ComboBox>
+                            <Button x:Name="RefreshEquipmentButton"
+            Grid.Column="1"
+            Content="Обновить"
+            Width="100"
+            Height="32"
+            Click="RefreshEquipmentButton_Click"/>
+                        </Grid>
+
+                        <TextBlock x:Name="EquipmentStatusText"
+           Text="Оборудование не загружено"
+           Foreground="Gray"
+           FontSize="12"
+           TextWrapping="Wrap"
+           Margin="0,0,0,15"/>
 
                         <TextBlock Text="Название заявки"/>
 

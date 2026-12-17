@@ -35,11 +35,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Подключение контроллеров
 builder.Services.AddControllers();
 
+// Подключение к внешней системе учёта оборудования
+builder.Services.AddHttpClient("Equipment")
+    .ConfigurePrimaryHttpMessageHandler(() =>
+        new HttpClientHandler
+        {
+            AllowAutoRedirect = false
+        });
+
 // Подключение сервиса JWT
 builder.Services.AddScoped<JwtService>();
 
 // Подключение сервиса GigaChat
 builder.Services.AddScoped<GigaChatService>();
+
+// Регистрация сервиса учёта оборудования
+builder.Services.AddScoped<EquipmentService>();
 
 // Настройка аутентификации
 builder.Services.AddAuthentication(

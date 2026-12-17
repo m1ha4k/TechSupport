@@ -8,6 +8,19 @@ namespace TechSupport.Client.Models
 
         public uint EquipmentId { get; set; }
 
+        // Информация об оборудовании из внешней системы
+        public EquipmentModel? Equipment { get; set; }
+
+        // Отображение оборудования в таблице заявок
+        public string EquipmentDisplayName
+        {
+            get
+            {
+                return Equipment?.DisplayName
+                    ?? $"Оборудование №{EquipmentId}";
+            }
+        }
+
         public string Title { get; set; } = "";
 
         public string Description { get; set; } = "";

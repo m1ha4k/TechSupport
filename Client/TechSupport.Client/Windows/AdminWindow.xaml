@@ -90,8 +90,8 @@
                                                 Width="50"/>
 
                             <DataGridTextColumn Header="Оборудование"
-                                                Binding="{Binding EquipmentId}"
-                                                Width="110"/>
+                    Binding="{Binding EquipmentDisplayName}"
+                    Width="250"/>
 
                             <DataGridTextColumn Header="Сотрудник"
                                                 Binding="{Binding Employee}"

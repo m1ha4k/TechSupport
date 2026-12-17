@@ -5,6 +5,8 @@ using TechSupport.Client.Contexts;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Net.Http;
+using System.Net;
+using System.Windows.Media;
 using TechSupport.Client.Services;
 
 namespace TechSupport.Client.Windows
@@ -14,15 +16,17 @@ namespace TechSupport.Client.Windows
         private readonly UsersContext usersContext = new UsersContext();
         private readonly RequestsContext requestsContext = new RequestsContext();
         private readonly AiContext aiContext = new AiContext();
+        private readonly EquipmentContext equipmentContext = new EquipmentContext();
 
         private ConsultationModel? currentConsultation;
         private int? selectedConsultationId;
-        public EmployeeWindow()
-{
-    InitializeComponent();
 
-    Loaded += EmployeeWindow_Loaded;
-}
+        public EmployeeWindow()
+        {
+            InitializeComponent();
+
+            Loaded += EmployeeWindow_Loaded;
+        }
 
         // Загрузка данных сотрудника
         private async void EmployeeWindow_Loaded(
@@ -34,16 +38,158 @@ namespace TechSupport.Client.Windows
 
                 if (user != null)
                 {
-                    UserNameText.Text = "Пользователь: " + user.FullName;
+                    UserNameText.Text =
+                        "Пользователь: " + user.FullName;
                 }
             }
             catch (Exception)
             {
-                MessageBox.Show("Ошибка получения данных сотрудника");
+                MessageBox.Show(
+                    "Ошибка получения данных сотрудника");
             }
 
             await LoadRequestsAsync();
             await LoadConsultationsAsync();
+            await LoadEquipmentAsync();
+        }
+
+        // Загрузка оборудования из внешней системы
+        private async Task LoadEquipmentAsync()
+        {
+            if (!RefreshEquipmentButton.IsEnabled)
+            {
+                return;
+            }
+
+            try
+            {
+                RefreshEquipmentButton.IsEnabled = false;
+                EquipmentBox.IsEnabled = false;
+
+                uint? selectedId =
+                    (EquipmentBox.SelectedItem as EquipmentModel)?.Id;
+
+                EquipmentBox.ItemsSource = null;
+
+                EquipmentStatusText.Text =
+                    "Загрузка оборудования...";
+
+                EquipmentStatusText.Foreground =
+                    Brushes.Gray;
+
+                Logger.Info(
+                    "Начата загрузка оборудования");
+
+                var equipment =
+                    await equipmentContext.GetEquipmentAsync();
+
+                EquipmentBox.ItemsSource = equipment;
+
+                if (equipment.Count > 0)
+                {
+                    EquipmentBox.IsEnabled = true;
+
+                    if (selectedId.HasValue)
+                    {
+                        EquipmentBox.SelectedValue =
+                            selectedId.Value;
+                    }
+
+                    EquipmentStatusText.Text =
+                        $"Загружено единиц оборудования: {equipment.Count}";
+
+                    EquipmentStatusText.Foreground =
+                        Brushes.Green;
+
+                    Logger.Info(
+                        $"Оборудование загружено. Количество: " +
+                        $"{equipment.Count}");
+                }
+                else
+                {
+                    EquipmentStatusText.Text =
+                        "Список оборудования пуст";
+
+                    EquipmentStatusText.Foreground =
+                        Brushes.DarkOrange;
+
+                    Logger.Info(
+                        "Список оборудования пуст");
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                EquipmentStatusText.Foreground =
+                    Brushes.Red;
+
+                switch (ex.StatusCode)
+                {
+                    case HttpStatusCode.ServiceUnavailable:
+                        EquipmentStatusText.Text =
+                            "Система учёта оборудования не настроена";
+                        break;
+
+                    case HttpStatusCode.BadGateway:
+                        EquipmentStatusText.Text =
+                            "Система учёта оборудования недоступна " +
+                            "или вернула некорректные данные";
+                        break;
+
+                    case HttpStatusCode.GatewayTimeout:
+                        EquipmentStatusText.Text =
+                            "Превышено время ожидания ответа";
+                        break;
+
+                    case HttpStatusCode.Unauthorized:
+                        EquipmentStatusText.Text =
+                            "Ошибка авторизации";
+                        break;
+
+                    default:
+                        EquipmentStatusText.Text =
+                            "Ошибка подключения к серверу";
+                        break;
+                }
+
+                Logger.Info(
+                    $"Ошибка загрузки оборудования: {ex.Message}");
+            }
+            catch (TaskCanceledException ex)
+            {
+                EquipmentStatusText.Text =
+                    "Превышено время ожидания ответа сервера";
+
+                EquipmentStatusText.Foreground =
+                    Brushes.Red;
+
+                Logger.Info(
+                    $"Тайм-аут загрузки оборудования: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                EquipmentStatusText.Text =
+                    "Ошибка загрузки оборудования";
+
+                EquipmentStatusText.Foreground =
+                    Brushes.Red;
+
+                Logger.Info(
+                    $"Ошибка получения оборудования: {ex.Message}");
+            }
+            finally
+            {
+                RefreshEquipmentButton.IsEnabled = true;
+            }
+        }
+
+        // Обновление списка оборудования
+        private async void RefreshEquipmentButton_Click(
+            object sender, RoutedEventArgs e)
+        {
+            Logger.Info(
+                "Пользователь обновил список оборудования");
+
+            await LoadEquipmentAsync();
         }
 
         // Загрузка заявок сотрудника
@@ -64,9 +210,17 @@ namespace TechSupport.Client.Windows
         private async void CreateRequest_Click(
             object sender, RoutedEventArgs e)
         {
-            if (EquipmentBox.SelectedItem is not ComboBoxItem equipment)
+            if (EquipmentBox.SelectedItem
+                is not EquipmentModel equipment)
             {
                 MessageBox.Show("Выберите оборудование");
+                return;
+            }
+
+            if (equipment.Id == 0)
+            {
+                MessageBox.Show(
+                    "Некорректный идентификатор оборудования");
                 return;
             }
 
@@ -89,36 +243,46 @@ namespace TechSupport.Client.Windows
                 return;
             }
 
-            if (!uint.TryParse(equipment.Tag?.ToString(),
-                out uint equipmentId))
-            {
-                MessageBox.Show("Ошибка выбора оборудования");
-                return;
-            }
-
             Button button = (Button)sender;
             button.IsEnabled = false;
 
             try
             {
-                CreateRequestModel model = new CreateRequestModel
-                {
-                    EquipmentId = equipmentId,
-                    Title = TitleBox.Text.Trim(),
-                    Description = DescriptionBox.Text.Trim(),
-                    AiConsultationId = selectedConsultationId
-                };
+                CreateRequestModel model =
+                    new CreateRequestModel
+                    {
+                        EquipmentId = equipment.Id,
+                        Title = TitleBox.Text.Trim(),
+                        Description = DescriptionBox.Text.Trim(),
+                        AiConsultationId = selectedConsultationId
+                    };
+
+                Logger.Info(
+                    $"Создание заявки на оборудование " +
+                    $"с ID {equipment.Id}");
 
                 bool result =
                     await requestsContext.CreateRequestAsync(model);
 
                 if (result)
                 {
+                    Logger.Info(
+                        $"Заявка на оборудование с ID " +
+                        $"{equipment.Id} успешно создана");
+
+                    if (model.AiConsultationId.HasValue)
+                    {
+                        Logger.Info(
+                            $"Создана заявка на основе консультации " +
+                            $"GigaChat №{model.AiConsultationId.Value}");
+                    }
+
                     MessageBox.Show("Заявка успешно создана");
 
                     EquipmentBox.SelectedIndex = -1;
                     TitleBox.Clear();
                     DescriptionBox.Clear();
+
                     selectedConsultationId = null;
 
                     await LoadRequestsAsync();
@@ -130,8 +294,11 @@ namespace TechSupport.Client.Windows
                     MessageBox.Show("Не удалось создать заявку");
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Logger.Info(
+                    $"Ошибка создания заявки: {ex.Message}");
+
                 MessageBox.Show("Ошибка подключения к серверу");
             }
             finally
@@ -139,6 +306,7 @@ namespace TechSupport.Client.Windows
                 button.IsEnabled = true;
             }
         }
+
         // Получение рекомендаций GigaChat
         private async void GetRecommendations_Click(
             object sender, RoutedEventArgs e)
@@ -254,6 +422,7 @@ namespace TechSupport.Client.Windows
 
                     MessageBox.Show(
                         "Результат консультации успешно сохранён");
+
                     await LoadConsultationsAsync();
                 }
                 else
@@ -313,7 +482,7 @@ namespace TechSupport.Client.Windows
             selectedConsultationId = currentConsultation.Id;
 
             Logger.Info(
-                $"Начато оформление заявки на основе" +
+                $"Начато оформление заявки на основе " +
                 $"консультации №{currentConsultation.Id}");
 
             TitleBox.Text = "Неисправность оборудования";
@@ -382,14 +551,9 @@ namespace TechSupport.Client.Windows
             TitleBox.Clear();
             DescriptionBox.Clear();
 
-            if (selectedConsultationId.HasValue)
-            {
-                Logger.Info(
-                    $"Создана заявка на основе консультации " +
-                    $"GigaChat №{selectedConsultationId.Value}");
+            selectedConsultationId = null;
 
-                selectedConsultationId = null;
-            }
+            Logger.Info("Поля создания заявки очищены");
         }
 
         // Обновление списка заявок

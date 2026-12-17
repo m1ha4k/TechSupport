@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Threading.Tasks;
 using TechSupport.Client.Models;
 using TechSupport.Client.Services;
+using System.Linq;
 
 namespace TechSupport.Client.Contexts
 {
@@ -23,6 +24,46 @@ namespace TechSupport.Client.Contexts
 
                 Logger.Info(
                     $"Список заявок загружен. Количество: {requests.Count}");
+
+                // Получение информации об оборудовании
+                if (requests.Count > 0)
+                {
+                    try
+                    {
+                        EquipmentContext equipmentContext =
+                            new EquipmentContext();
+
+                        var equipment =
+                            await equipmentContext.GetEquipmentAsync();
+
+                        // Формирование словаря оборудования
+                        var equipmentDictionary = equipment
+                            .GroupBy(x => x.Id)
+                            .ToDictionary(x => x.Key, x => x.First());
+
+                        // Связывание заявок с оборудованием
+                        foreach (var request in requests)
+                        {
+                            if (equipmentDictionary.TryGetValue(
+                                request.EquipmentId,
+                                out var item))
+                            {
+                                request.Equipment = item;
+                            }
+                        }
+
+                        Logger.Info(
+                            "Информация об оборудовании добавлена к заявкам");
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error(
+                            $"Ошибка получения оборудования: {ex.Message}");
+
+                        Logger.Info(
+                            "Заявки отображаются по идентификаторам оборудования");
+                    }
+                }
 
                 return requests;
             }
