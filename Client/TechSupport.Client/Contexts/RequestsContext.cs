@@ -25,21 +25,23 @@ namespace TechSupport.Client.Contexts
                 Logger.Info(
                     $"Список заявок загружен. Количество: {requests.Count}");
 
-                // Получение информации об оборудовании
                 if (requests.Count > 0)
                 {
+                    EquipmentContext equipmentContext =
+                        new EquipmentContext();
+
                     try
                     {
-                        EquipmentContext equipmentContext =
-                            new EquipmentContext();
-
+                        // Получение оборудования
                         var equipment =
                             await equipmentContext.GetEquipmentAsync();
 
                         // Формирование словаря оборудования
                         var equipmentDictionary = equipment
                             .GroupBy(x => x.Id)
-                            .ToDictionary(x => x.Key, x => x.First());
+                            .ToDictionary(
+                                x => x.Key,
+                                x => x.First());
 
                         // Связывание заявок с оборудованием
                         foreach (var request in requests)
@@ -53,12 +55,52 @@ namespace TechSupport.Client.Contexts
                         }
 
                         Logger.Info(
-                            "Информация об оборудовании добавлена к заявкам");
+                            "Оборудование добавлено к заявкам");
+
+                        try
+                        {
+                            // Получение списка аудиторий
+                            var rooms =
+                                await equipmentContext.GetRoomsAsync();
+
+                            // Формирование словаря аудиторий
+                            var roomsDictionary = rooms
+                                .GroupBy(x => x.Id)
+                                .ToDictionary(
+                                    x => x.Key,
+                                    x => x.First().Name);
+
+                            // Определение аудитории оборудования
+                            foreach (var request in requests)
+                            {
+                                var item = request.Equipment;
+
+                                if (item != null &&
+                                    item.CurrentRoomId.HasValue)
+                                {
+                                    if (roomsDictionary.TryGetValue(
+                                        item.CurrentRoomId.Value,
+                                        out var roomName)
+                                        && !string.IsNullOrWhiteSpace(roomName))
+                                    {
+                                        item.CurrentRoomNumber = roomName;
+                                    }
+                                }
+                            }
+
+                            Logger.Info(
+                                "Аудитории успешно сопоставлены с заявками");
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.ApiError(
+                                "Получение аудиторий для заявок", ex);
+                        }
                     }
                     catch (Exception ex)
                     {
-                        Logger.Error(
-                            $"Ошибка получения оборудования: {ex.Message}");
+                        Logger.ApiError(
+                            "Получение оборудования для заявок", ex);
 
                         Logger.Info(
                             "Заявки отображаются по идентификаторам оборудования");
@@ -84,6 +126,7 @@ namespace TechSupport.Client.Contexts
                 throw;
             }
         }
+
 
         // Создание заявки
         public async Task<bool> CreateRequestAsync(

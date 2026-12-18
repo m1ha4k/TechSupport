@@ -75,7 +75,7 @@
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
                               CanUserAddRows="False"
-                              SelectionMode="Single">
+                              SelectionMode="Single" >
 
                         <DataGrid.Columns>
 
@@ -83,9 +83,38 @@
                                                 Binding="{Binding Id}"
                                                 Width="50"/>
 
+                            <!-- Номер аудитории -->
+
+                            <DataGridTextColumn Header="Аудитория"
+                    Binding="{Binding RoomNumber}"
+                    Width="110"
+                    SortMemberPath="RoomNumber">
+
+                                <DataGridTextColumn.ElementStyle>
+
+                                    <Style TargetType="TextBlock">
+
+                                        <Setter Property="VerticalAlignment"
+                    Value="Center"/>
+
+                                        <Setter Property="HorizontalAlignment"
+                    Value="Center"/>
+
+                                        <Setter Property="FontWeight"
+                    Value="SemiBold"/>
+
+                                    </Style>
+
+                                </DataGridTextColumn.ElementStyle>
+
+                            </DataGridTextColumn>
+
+                            <!-- Оборудование -->
+
                             <DataGridTextColumn Header="Оборудование"
                     Binding="{Binding EquipmentDisplayName}"
-                    Width="250"/>
+                    Width="220"/>
+
 
                             <DataGridTextColumn Header="Сотрудник"
                                                 Binding="{Binding Employee}"

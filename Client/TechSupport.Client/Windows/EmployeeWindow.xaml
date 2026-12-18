@@ -73,9 +73,38 @@
                                     Binding="{Binding Id}"
                                     Width="50"/>
 
+                            <!-- Номер аудитории -->
+
+                            <DataGridTextColumn Header="Аудитория"
+                    Binding="{Binding RoomNumber}"
+                    Width="110"
+                    SortMemberPath="RoomNumber">
+
+                                <DataGridTextColumn.ElementStyle>
+
+                                    <Style TargetType="TextBlock">
+
+                                        <Setter Property="VerticalAlignment"
+                    Value="Center"/>
+
+                                        <Setter Property="HorizontalAlignment"
+                    Value="Center"/>
+
+                                        <Setter Property="FontWeight"
+                    Value="SemiBold"/>
+
+                                    </Style>
+
+                                </DataGridTextColumn.ElementStyle>
+
+                            </DataGridTextColumn>
+
+                            <!-- Оборудование -->
+
                             <DataGridTextColumn Header="Оборудование"
                     Binding="{Binding EquipmentDisplayName}"
-                    Width="250"/>
+                    Width="230"/>
+
 
                             <DataGridTextColumn Header="Название заявки"
                                     Binding="{Binding Title}" MinWidth="265"
