@@ -11,6 +11,45 @@ namespace TechSupport.Client.Contexts
 {
     public class EquipmentContext
     {
+        // Получение списка аудиторий
+        public async Task<List<RoomModel>> GetRoomsAsync()
+        {
+            Logger.Info("Загрузка списка аудиторий");
+
+            try
+            {
+                using HttpResponseMessage response =
+                    await ApiContext.Client.GetAsync(
+                        "Equipment/rooms");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Logger.Warning(
+                        $"Ошибка получения аудиторий. " +
+                        $"Код: {(int)response.StatusCode}");
+
+                    response.EnsureSuccessStatusCode();
+                }
+
+                var rooms = await response.Content
+                    .ReadFromJsonAsync<List<RoomModel>>();
+
+                Logger.Info(
+                    $"Список аудиторий загружен. " +
+                    $"Количество: {rooms?.Count ?? 0}");
+
+                return rooms ?? new List<RoomModel>();
+            }
+            catch (Exception ex)
+            {
+                Logger.ApiError(
+                    "Получение списка аудиторий", ex);
+
+                throw;
+            }
+        }
+
+
         // Получение списка оборудования
         public async Task<List<EquipmentModel>> GetEquipmentAsync()
         {

@@ -22,6 +22,48 @@ namespace TechSupport.Server.Controllers
             _logger = logger;
         }
 
+        // Получение списка аудиторий
+        [HttpGet("rooms")]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(502)]
+        [ProducesResponseType(503)]
+        [ProducesResponseType(504)]
+        public async Task<ActionResult<List<RoomDto>>> GetRooms()
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "Запрос списка аудиторий");
+
+                var rooms =
+                    await _equipmentService.GetRoomsAsync();
+
+                return Ok(rooms);
+            }
+            catch (InvalidOperationException)
+            {
+                return StatusCode(503,
+                    "Получение аудиторий не настроено");
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502,
+                    "Ошибка подключения к системе учёта оборудования");
+            }
+            catch (TaskCanceledException)
+            {
+                return StatusCode(504,
+                    "Превышено время ожидания ответа сервера");
+            }
+            catch (JsonException)
+            {
+                return StatusCode(502,
+                    "Ошибка обработки данных аудиторий");
+            }
+        }
+
+
         // Получение списка оборудования
         [HttpGet]
         [ProducesResponseType(200)]

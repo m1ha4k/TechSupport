@@ -133,9 +133,26 @@
                        FontWeight="Bold"
                        Margin="0,0,0,20"/>
 
+                        <!-- Выбор аудитории -->
+
+                        <TextBlock Text="Аудитория"/>
+
+                        <ComboBox x:Name="RoomBox"
+          Height="32"
+          Margin="0,5,0,15"
+          DisplayMemberPath="Name"
+          SelectedValuePath="Id"
+          IsTextSearchEnabled="True"
+          IsEnabled="False"
+          VerticalContentAlignment="Center"
+          SelectionChanged="RoomBox_SelectionChanged"/>
+
+                        <!-- Выбор оборудования -->
+
                         <TextBlock Text="Оборудование"/>
 
                         <Grid Margin="0,5,0,15">
+
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -148,22 +165,28 @@
               DisplayMemberPath="DisplayName"
               SelectedValuePath="Id"
               IsTextSearchEnabled="True"
+              IsEnabled="False"
               VerticalContentAlignment="Center"/>
 
                             <Button x:Name="RefreshEquipmentButton"
             Grid.Column="1"
-            Content="Обновить" Style="{StaticResource Quiet}"
+            Content="Обновить"
+            Style="{StaticResource Quiet}"
             Width="100"
             Height="32"
             Click="RefreshEquipmentButton_Click"/>
+
                         </Grid>
 
+                        <!-- Информация о загрузке оборудования -->
+
                         <TextBlock x:Name="EquipmentStatusText"
-           Text="Оборудование не загружено"
+           Text="Аудитории и оборудование не загружены"
            Foreground="Gray"
            FontSize="12"
            TextWrapping="Wrap"
            Margin="0,0,0,15"/>
+
 
                         <TextBlock Text="Название заявки"/>
 

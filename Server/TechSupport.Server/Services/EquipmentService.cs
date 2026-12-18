@@ -25,6 +25,76 @@ namespace TechSupport.Server.Services
             _logger = logger;
         }
 
+        // Получение списка аудиторий из внешней системы
+        public async Task<List<RoomDto>> GetRoomsAsync()
+        {
+            try
+            {
+                string? url = _configuration["Equipment:RoomsUrl"];
+
+                if (string.IsNullOrWhiteSpace(url))
+                {
+                    _logger.LogWarning(
+                        "Не указан адрес получения аудиторий");
+
+                    throw new InvalidOperationException(
+                        "Адрес получения аудиторий не настроен");
+                }
+
+                _logger.LogInformation(
+                    "Отправка запроса на получение аудиторий");
+
+                using HttpResponseMessage response =
+                    await _httpClient.GetAsync(url);
+
+                // Если список аудиторий пуст
+                if (response.StatusCode == HttpStatusCode.NoContent)
+                {
+                    _logger.LogWarning(
+                        "Список аудиторий пуст");
+
+                    return new List<RoomDto>();
+                }
+
+                // Проверка успешности запроса
+                response.EnsureSuccessStatusCode();
+
+                var rooms = await response.Content
+                    .ReadFromJsonAsync<List<RoomDto>>();
+
+                _logger.LogInformation(
+                    "Получено аудиторий: {Count}",
+                    rooms?.Count ?? 0);
+
+                return rooms ?? new List<RoomDto>();
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Ошибка подключения к системе получения аудиторий");
+
+                throw;
+            }
+            catch (TaskCanceledException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Превышено время ожидания списка аудиторий");
+
+                throw;
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Ошибка обработки данных аудиторий");
+
+                throw;
+            }
+        }
+
+
         // Получение списка оборудования
         public async Task<List<EquipmentDto>> GetAllAsync()
         {
