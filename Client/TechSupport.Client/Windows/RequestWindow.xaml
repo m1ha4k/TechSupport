@@ -1,18 +1,19 @@
-﻿<Window x:Class="TechSupport.Client.Windows.RequestWindow"
+<Window x:Class="TechSupport.Client.Windows.RequestWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TechSupport — Просмотр заявки"
-        Height="850"
+        Height="735"
         Width="750"
         MinHeight="500"
         MinWidth="600"
         WindowStartupLocation="CenterScreen"
-        Background="White">
+        Style="{StaticResource Shell}">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
 
         <StackPanel Margin="20">
 
+            <TextBlock Text="ПЕРМСКИЙ АВИАЦИОННЫЙ ТЕХНИКУМ   /   TECHSUPPORT" Foreground="#B81212" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <TextBlock x:Name="RequestNumberText"
                        Text="Заявка"
                        FontSize="22"
@@ -128,9 +129,9 @@
 
                 <StackPanel>
 
-                    <TextBlock Text="Сотрудник"/>
+                    <TextBlock Text="Сотрудник" Visibility="{Binding Visibility, ElementName=SaveButton}"/>
 
-                    <TextBox x:Name="EmployeeBox"
+                    <TextBox x:Name="EmployeeBox" Visibility="{Binding Visibility, ElementName=SaveButton}"
                              IsReadOnly="True"
                              Height="30"
                              Margin="0,5,0,10"/>
@@ -229,7 +230,7 @@
                         Height="32"
                         Click="Save_Click"/>
 
-                <Button Content="Закрыть"
+                <Button Content="Закрыть" Style="{StaticResource Quiet}"
                         Width="100"
                         Height="32"
                         Margin="10,0,0,0"

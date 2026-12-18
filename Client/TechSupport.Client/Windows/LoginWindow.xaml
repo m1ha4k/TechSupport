@@ -1,4 +1,4 @@
-﻿<Window x:Class="TechSupport.Client.Windows.LoginWindow"
+<Window x:Class="TechSupport.Client.Windows.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -6,48 +6,42 @@
         xmlns:local="clr-namespace:TechSupport.Client.Windows"
         mc:Ignorable="d"
         Title="TechSupport — Авторизация"
-        Height="380"
-        Width="400"
+        Height="531"
+        Width="494"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize"
-        Background="White">
+        MinHeight="460" MinWidth="436"
+        Style="{StaticResource Shell}">
 
-    <Grid>
-        <StackPanel Width="280"
-                    VerticalAlignment="Center">
 
-            <TextBlock Text="TechSupport"
-                       FontSize="26"
-                       FontWeight="Bold"
-                       HorizontalAlignment="Center"/>
-
-            <TextBlock Text="Авторизация"
-                       FontSize="18"
-                       HorizontalAlignment="Center"
-                       Margin="0,5,0,20"/>
-
-            <TextBlock Text="Логин"/>
+    <DockPanel Background="White">
+        <Border DockPanel.Dock="Top" BorderBrush="#E0E2E4" BorderThickness="0,0,0,1" Padding="0,16">
+            <Control Template="{StaticResource College}" HorizontalAlignment="Center" Focusable="False"/>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center">
+            <StackPanel MaxWidth="350" Margin="28,22" VerticalAlignment="Center">
+                <TextBlock Text="TechSupport   /   Ремонт оборудования" Foreground="#65676B" Margin="0,0,0,8"/>
+                <TextBlock Text="Вход в систему" FontSize="24" FontWeight="Bold" Margin="0,0,0,16"/>
+                <TextBlock Text="Логин"/>
 
             <TextBox x:Name="LoginBox"
-                     Height="30"
+                     Height="40"
                      Margin="0,5,0,10"/>
 
             <TextBlock Text="Пароль"/>
 
             <PasswordBox x:Name="PasswordBox"
-                         Height="30"
+                         Height="40"
                          Margin="0,5,0,15"/>
 
             <Button Content="Войти"
-                    Height="32"
+                    Height="44" IsDefault="True"
                     Click="Login_Click"/>
 
-            <Button Content="Зарегистрироваться"
-                    Height="30"
+            <Button Content="Зарегистрироваться" Style="{StaticResource Quiet}"
+                    Height="40"
                     Margin="0,10,0,0"
                     Click="Register_Click"/>
-
-        </StackPanel>
-    </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>
-

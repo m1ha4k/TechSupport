@@ -1,43 +1,37 @@
-﻿<Window x:Class="TechSupport.Client.Windows.AdminWindow"
+<Window x:Class="TechSupport.Client.Windows.AdminWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TechSupport — Администратор"
-        Height="600"
-        Width="1100"
+        Height="700"
+        Width="1200"
         MinHeight="500"
         MinWidth="900"
         WindowStartupLocation="CenterScreen"
-        Background="White">
+        Style="{StaticResource Shell}">
 
-    <Grid Margin="15">
+    <Grid>
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="50"/>
+            <RowDefinition Height="78"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0">
-
-            <Button Content="Выйти"
-                    DockPanel.Dock="Right"
-                    Width="100"
-                    Height="30"
-                    Click="Logout_Click"/>
-
-            <StackPanel VerticalAlignment="Center">
-
-                <TextBlock Text="TechSupport"
-                           FontSize="22"
-                           FontWeight="Bold"/>
-
-                <TextBlock x:Name="UserNameText"
-                           Text="Пользователь: Администратор"/>
-
-            </StackPanel>
-
-        </DockPanel>
-
-        <TabControl Grid.Row="1" Margin="0,10,0,0">
+        <Border Background="White" BorderBrush="#E0E2E4" BorderThickness="0,0,0,1" Padding="24,0">
+            <DockPanel>
+                <Button Content="Выйти" DockPanel.Dock="Right" Width="85" Height="34"
+                        Style="{StaticResource Quiet}" Click="Logout_Click"/>
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,20,0">
+                    <TextBlock Text="Администратор" HorizontalAlignment="Right" Foreground="#65676B" FontSize="12"/>
+                    <TextBlock x:Name="UserNameText" Foreground="#252629" MaxWidth="235" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/>
+                </StackPanel>
+                <Control Template="{StaticResource College}" DockPanel.Dock="Left" Focusable="False"/>
+                <StackPanel VerticalAlignment="Center" Margin="24,0,0,0">
+                    <TextBlock Text="TechSupport" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="Ремонт оборудования" Foreground="#686B70" FontSize="13"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <TabControl Grid.Row="1" Margin="20,16,20,20">
 
             <!-- Все заявки -->
             <TabItem Header="Все заявки">
@@ -69,7 +63,7 @@
                                  DisplayMemberPath="Name"
                                  SelectedValuePath="Id"/>
 
-                        <Button Content="Обновить"
+                        <Button Content="Обновить" Style="{StaticResource Quiet}"
                                 Width="110"
                                 Height="30"
                                 Click="RefreshRequests_Click"/>
@@ -95,19 +89,35 @@
 
                             <DataGridTextColumn Header="Сотрудник"
                                                 Binding="{Binding Employee}"
-                                                Width="180"/>
+                                                Width="165"/>
 
                             <DataGridTextColumn Header="Название заявки"
-                                                Binding="{Binding Title}"
+                                                Binding="{Binding Title}" MinWidth="265"
                                                 Width="*"/>
 
-                            <DataGridTextColumn Header="Статус"
-                                                Binding="{Binding Status}"
-                                                Width="120"/>
+                            <DataGridTemplateColumn Header="Статус" Width="136" SortMemberPath="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4" Padding="9,3" HorizontalAlignment="Left">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#DFEBFF"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding StatusId}" Value="2"><Setter Property="Background" Value="#FFE9B4"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding StatusId}" Value="3"><Setter Property="Background" Value="#C9F0E3"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding StatusId}" Value="4"><Setter Property="Background" Value="#FFDADB"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Status}" Foreground="#183449" FontSize="13" FontWeight="SemiBold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
 
                             <DataGridTextColumn Header="Дата создания"
                                                 Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}"
-                                                Width="130"/>
+                                                Width="145"/>
 
                         </DataGrid.Columns>
 
@@ -141,7 +151,7 @@
                                FontWeight="Bold"/>
 
                     <Button Grid.Row="1"
-                            Content="Обновить"
+                            Content="Обновить" Style="{StaticResource Quiet}"
                             Width="110"
                             Height="30"
                             HorizontalAlignment="Left"
@@ -166,11 +176,11 @@
 
                             <DataGridTextColumn Header="Логин"
                                                 Binding="{Binding Login}"
-                                                Width="180"/>
+                                                Width="165"/>
 
                             <DataGridTextColumn Header="Роль"
                                                 Binding="{Binding Role}"
-                                                Width="180"/>
+                                                Width="165"/>
 
                         </DataGrid.Columns>
 

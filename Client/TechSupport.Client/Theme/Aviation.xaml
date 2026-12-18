@@ -1,0 +1,181 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="Shell" TargetType="Window">
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="#252629"/>
+        <Setter Property="Background" Value="#F3F4F4"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="#DC1917"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" CornerRadius="10" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".84"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".68"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".53"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Face" Property="BorderBrush" Value="#601111"/>
+                            <Setter TargetName="Face" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="#F0F1F2"/>
+        <Setter Property="Foreground" Value="#373B40"/>
+    </Style>
+    <Style x:Key="Input" TargetType="Control">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Foreground" Value="#252629"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="10,4"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="#CACDD0" BorderThickness="1" CornerRadius="4">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Field" Property="BorderBrush" Value="#DC1917"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource Input}"/>
+    <Style TargetType="TextBox" BasedOn="{StaticResource Input}">
+        <Style.Triggers>
+            <Trigger Property="IsReadOnly" Value="True"><Setter Property="Background" Value="#F8F8F8"/></Trigger>
+            <Trigger Property="TextWrapping" Value="Wrap"><Setter Property="VerticalContentAlignment" Value="Top"/></Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="8,3"/>
+    </Style>
+    <Style TargetType="TabControl">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Padding" Value="6"/>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="#252629"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Tab" Padding="18,12" CornerRadius="4,4,0,0" Background="Transparent">
+                        <ContentPresenter x:Name="HeaderLabel" ContentSource="Header" TextElement.Foreground="#464950"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#E5E6E7"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Tab" Property="Background" Value="White"/>
+                            <Setter TargetName="HeaderLabel" Property="TextElement.Foreground" Value="#DC1917"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="DataGrid">
+        <Setter Property="Foreground" Value="#272A2F"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="RowHeight" Value="44"/>
+        <Setter Property="ColumnHeaderHeight" Value="40"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="AlternatingRowBackground" Value="#F8F8F8"/>
+        <Setter Property="BorderBrush" Value="#E4E5E7"/>
+        <Setter Property="GridLinesVisibility" Value="None"/>
+        <Setter Property="MinColumnWidth" Value="55"/>
+        <Setter Property="CellStyle">
+            <Setter.Value>
+                <Style TargetType="DataGridCell">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="DataGridCell">
+                                <Border Background="{TemplateBinding Background}" Padding="10,0">
+                                    <ContentPresenter VerticalAlignment="Center" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Content.Text}">
+                                        <ContentPresenter.Resources>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            </Style>
+                                        </ContentPresenter.Resources>
+                                    </ContentPresenter>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#E4EDF5"/>
+                            <Setter Property="Foreground" Value="#103F84"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="#EFF0F1"/>
+        <Setter Property="Foreground" Value="#35383C"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style TargetType="GroupBox">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GroupBox">
+                    <Border CornerRadius="4" Background="White" Padding="18,14">
+                        <StackPanel>
+                            <ContentPresenter ContentSource="Header" TextElement.FontWeight="SemiBold" TextElement.FontSize="17" TextElement.Foreground="#145484" Margin="0,0,0,14"/>
+                            <ContentPresenter/>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="College" TargetType="Control">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Viewbox Height="57" Margin="0,0,9,0">
+                <Canvas Width="90" Height="90">
+                    <Path Data="M0 89 L25 0 H42 L53 32 40 41 34 24 26 54 77 21 Z">
+                        <Path.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#CCCCCC" Offset="0"/>
+                                <GradientStop Color="#808386" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Path.Fill>
+                    </Path>
+                    <Path Fill="#E21A17" Data="M21 77 L79 22 38 77 Z M72 16 L90 12 84 23 84 17 Z"/>
+                    <Path Fill="#04599C" Data="M49 69 L60 53 68 77 53 77 Z"/>
+                </Canvas>
+            </Viewbox>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="ПЕРМСКИЙ&#10;АВИАЦИОННЫЙ&#10;ТЕХНИКУМ&#10;им. А.Д. Швецова" FontWeight="Black" FontFamily="Arial Black" FontSize="12" LineHeight="14" LineStackingStrategy="BlockLineHeight" Foreground="#747679"/>
+            </StackPanel>
+        </StackPanel>
+    </ControlTemplate>
+</ResourceDictionary>
